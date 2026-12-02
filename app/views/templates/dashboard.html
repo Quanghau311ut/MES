@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Giám sát Máy Công Nghiệp - Chart.js</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f1f5f9; color: #0f172a; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .card { background: #fff; padding: 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .charts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 13px; }
+    th { background: #0f172a; color: #fff; }
+    .on { color: #15803d; font-weight: bold; }
+    .off { color: #b91c1c; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h2 style="margin:0;">Giám Sát Máy Công Nghiệp (ESP32 + Chart.js)</h2>
+      <small>Tự động nhận diện thiết bị mới và làm mới sau mỗi 5 giây</small>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <select id="machineFilter" style="padding:8px; border-radius:6px;"></select>
+      <a class="btn" href="/reports">Báo Cáo & Xuất File</a>
+    </div>
+  </div>
+
+  {% if error_message %}
+  <div class="card" style="border-left:4px solid #dc2626; margin-bottom:14px; color:#991b1b;">
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <div class="kpis">
+    <div class="card"><div>Tổng số máy</div><h3 id="kpiTotal" style="margin:6px 0 0;">0</h3></div>
+    <div class="card"><div>Máy đang Online</div><h3 id="kpiOnline" style="margin:6px 0 0; color:#2563eb;">0</h3></div>
+    <div class="card"><div>Máy đang Bật</div><h3 id="kpiRunning" style="margin:6px 0 0; color:#15803d;">0</h3></div>
+    <div class="card"><div>Tổng sản lượng</div><h3 id="kpiProducts" style="margin:6px 0 0;">0</h3></div>
+  </div>
+
+  <div class="charts">
+    <div class="card">
+      <h4>Trạng thái Bật / Tắt</h4>
+      <canvas id="statusChart" height="130"></canvas>
+    </div>
+    <div class="card">
+      <h4>Sản lượng & Thời gian chạy theo máy</h4>
+      <canvas id="compareChart" height="130"></canvas>
+    </div>
+    <div class="card">
+      <h4>Nhiệt độ (°C) & Tốc độ (RPM) theo thời gian</h4>
+      <canvas id="tempSpeedChart" height="130"></canvas>
+    </div>
+    <div class="card">
+      <h4>Sản lượng & Số lần bật/tắt theo thời gian</h4>
+      <canvas id="prodStartChart" height="130"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4 style="margin-top:0;">Thông tin chi tiết các máy</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Thông tin máy</th>
+          <th>Trạng thái</th>
+          <th>Số lần bật/tắt</th>
+          <th>Thời gian chạy (giờ)</th>
+          <th>Sản lượng</th>
+          <th>Nhiệt độ (°C)</th>
+          <th>Tốc độ (RPM)</th>
+          <th>Cập nhật cuối</th>
+        </tr>
+      </thead>
+      <tbody id="machineRows"></tbody>
+    </table>
+  </div>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>dashboard.js

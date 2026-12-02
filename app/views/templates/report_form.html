@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Báo Cáo Thống Kê Máy</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f1f5f9; }
+    .bar { background: #fff; padding: 14px; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    label { display: block; font-size: 12px; margin-bottom: 4px; }
+    select, input { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 5px; }
+    .btn { padding: 8px 12px; border: none; border-radius: 5px; color: #fff; text-decoration: none; cursor: pointer; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 13px; }
+    th { background: #0f172a; color: #fff; }
+  </style>
+</head>
+<body>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h2 style="margin:0;">Tìm Kiếm & Xuất Báo Cáo ({{ period_title }})</h2>
+    <a class="btn" style="background:#475569;" href="/">Về Dashboard</a>
+  </div>
+
+  <form class="bar" method="get" action="/reports">
+    <div>
+      <label>Kỳ thống kê</label>
+      <select name="period">
+        <option value="hour" {% if selected_period == 'hour' %}selected{% endif %}>Theo Giờ</option>
+        <option value="day" {% if selected_period == 'day' %}selected{% endif %}>Theo Ngày</option>
+        <option value="week" {% if selected_period == 'week' %}selected{% endif %}>Theo Tuần</option>
+        <option value="month" {% if selected_period == 'month' %}selected{% endif %}>Theo Tháng</option>
+        <option value="year" {% if selected_period == 'year' %}selected{% endif %}>Theo Năm</option>
+      </select>
+    </div>
+    <div>
+      <label>Máy</label>
+      <select name="machine_id">
+        <option value="ALL" {% if selected_machine == 'ALL' %}selected{% endif %}>Tất cả máy</option>
+        {% for m in machines %}
+        <option value="{{ m.machine_id }}" {% if selected_machine == m.machine_id %}selected{% endif %}>{{ m.machine_id }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Từ thời điểm</label>
+      <input type="datetime-local" name="from_dt" value="{{ from_dt }}" />
+    </div>
+    <div>
+      <label>Đến thời điểm</label>
+      <input type="datetime-local" name="to_dt" value="{{ to_dt }}" />
+    </div>
+    <button class="btn" style="background:#2563eb;" type="submit">Tìm kiếm</button>
+    <a class="btn" style="background:#15803d;" href="/reports/export/excel?period={{ selected_period }}&machine_id={{ selected_machine }}&from_dt={{ from_dt }}&to_dt={{ to_dt }}">Xuất Excel</a>
+    <a class="btn" style="background:#0f766e;" href="/reports/export/csv?period={{ selected_period }}&machine_id={{ selected_machine }}&from_dt={{ from_dt }}&to_dt={{ to_dt }}">Xuất CSV</a>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Kỳ</th>
+        <th>Mã máy</th>
+        <th>Số bản ghi</th>
+        <th>Sản lượng trong kỳ</th>
+        <th>Sản lượng cộng dồn</th>
+        <th>Thời gian chạy (giờ)</th>
+        <th>Số lần bật/tắt</th>
+        <th>Nhiệt độ TB (°C)</th>
+        <th>Tốc độ TB (RPM)</th>
+        <th>Tỷ lệ chạy (%)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in stats %}
+      <tr>
+        <td><strong>{{ r.period_label }}</strong></td>
+        <td>{{ r.machine_id }}</td>
+        <td>{{ r.sample_count }}</td>
+        <td><strong>{{ r.produced_in_period }}</strong></td>
+        <td>{{ r.latest_product_count }}</td>
+        <td>{{ r.runtime_in_period }}</td>
+        <td>{{ r.start_count_in_period }}</td>
+        <td>{{ r.avg_temperature }}</td>
+        <td>{{ r.avg_speed_rpm }}</td>
+        <td>{{ r.run_ratio_pct }}%</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" style="text-align:center;">Không có dữ liệu phù hợp.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
